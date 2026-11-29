@@ -9,8 +9,8 @@ ansible-navigator:
       arguments:
         - --tls-verify=false
     volume-mounts:
-      - src: /workspaces/ansible-demo
-        dest: /workspaces/ansible-demo
+      - src: ../..
+        dest: ../..
   mode: stdout
   playbook-artifact:
     enable: false
