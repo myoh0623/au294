@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+
+ServerName {{ inventory_hostname }}
+
+{% for port in listen_ports %}
+Listen {{ port }}
+{% endfor %}
+
+{% if env == 'prod' %}
+LogLevel error
+{% else %}
+LogLevel warn
+{% endif %}

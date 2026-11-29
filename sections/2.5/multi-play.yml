@@ -1,0 +1,52 @@
+---
+# 이 Playbook은 세 개의 Play로 구성된다.
+# 1) web 그룹 준비
+# 2) db 그룹 준비
+# 3) db에서 한 번만 동작하는 초기화 작업
+
+- name: Prepare web nodes            # Play 1: 웹 노드용 작업
+  hosts: web                         # prod 인벤토리의 web 그룹 (servera, serverb)
+  gather_facts: false
+
+  tasks:
+    - name: Ensure demo dir exists on web nodes
+      ansible.builtin.file:          # 디렉터리 상태 관리
+        path: /home/student/multi-play-demo
+        state: directory
+        mode: "0755"
+
+    - name: Create web info file
+      ansible.builtin.copy:          # 파일 내용 선언적으로 관리
+        dest: /home/student/multi-play-demo/web-info.txt
+        content: "This file was created by the web play.\n"
+        mode: "0644"
+
+- name: Prepare db nodes (explicit remote_user)   # Play 2: DB 노드용 작업
+  hosts: db                                       # prod 인벤토리의 db 그룹 (serverd)
+  gather_facts: false
+  remote_user: student                            # 이 Play에만 명시적으로 student 사용
+
+  tasks:
+    - name: Ensure demo dir exists on db nodes
+      ansible.builtin.file:
+        path: /home/student/multi-play-demo
+        state: directory
+        mode: "0755"
+
+    - name: Create db info file
+      ansible.builtin.copy:
+        dest: /home/student/multi-play-demo/db-info.txt
+        content: "This file was created by the db play.\n"
+        mode: "0644"
+
+- name: One-time db init using command + creates  # Play 3: 한 번만 수행될 command 예제
+  hosts: db
+  gather_facts: false
+  remote_user: student
+
+  tasks:
+    - name: Run fake init command only once
+      ansible.builtin.command:
+        cmd: /usr/bin/touch /home/student/multi-play-demo/db-init.done
+        creates: /home/student/multi-play-demo/db-init.done
+        # creates: 파일이 이미 있으면 명령을 실행하지 않는다 (idempotent 보조장치)

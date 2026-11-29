@@ -1,0 +1,19 @@
+---
+- name: Show role execution order
+  hosts: rhel
+  become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Before the role
+      ansible.builtin.debug:
+        msg: pre_tasks
+  roles:
+    - role: user_setup
+  tasks:
+    - name: After the role
+      ansible.builtin.debug:
+        msg: tasks
+  post_tasks:
+    - name: Finish the play
+      ansible.builtin.debug:
+        msg: post_tasks

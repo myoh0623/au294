@@ -1,0 +1,7 @@
+---
+- name: Create user via role
+  hosts: rhel
+  become: true
+
+  roles:
+    - user_setup

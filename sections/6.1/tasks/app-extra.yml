@@ -1,0 +1,8 @@
+---
+- name: Create extra file (include_tasks)
+  ansible.builtin.copy:
+    dest: "{{ app_extra_file }}"
+    mode: "0644"
+    content: |
+      This file was created by include_tasks.
+      extra_enabled = {{ extra_enabled }}

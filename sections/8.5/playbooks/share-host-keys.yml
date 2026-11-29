@@ -1,0 +1,25 @@
+- name: Share verified SSH host public keys
+  hosts: all
+  become: true
+  gather_facts: true
+  strategy: linear
+  tasks:
+    - name: Collect RSA key
+      ansible.builtin.slurp:
+        src: /etc/ssh/ssh_host_rsa_key.pub
+      register: rsa_host_keys
+
+    - name: Collect Ed25519 key
+      ansible.builtin.slurp:
+        src: /etc/ssh/ssh_host_ed25519_key.pub
+      register: ed25519_host_keys
+
+    - name: Deploy known_hosts
+      ansible.builtin.known_hosts:
+        path: /etc/ssh/ssh_known_hosts
+        name: "{{ item[0] | lower }}"
+        key: "{{ item[0] | lower }} {{ hostvars[item[0]][item[1]].content | b64decode | trim }}"
+      with_nested:
+        - "{{ ansible_play_hosts }}"
+        - [ 'rsa_host_keys', 'ed25519_host_keys' ]
+

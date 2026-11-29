@@ -1,0 +1,55 @@
+---
+# Play 1: 변수 기반 host pattern (target 없으면 all)
+- name: 1) 변수 기반 host pattern 데모
+  hosts: "{{ target | default('all') }}" # 넘어온 target 변수 값이 있으면 그걸 쓰고, 없으면 "all" 로 자동 대체해 주는 Jinja2 표현식
+  gather_facts: false
+  become: false
+
+  tasks:
+    - name: 현재 선택된 호스트 출력
+      ansible.builtin.debug:
+        msg: "Play 1 → {{ inventory_hostname }} (groups={{ group_names }})"
+
+# Play 2: 그룹 이름 사용 (web 그룹 전체)
+- name: 2) web 그룹에만 실행
+  hosts: web
+  gather_facts: false
+  become: false
+
+  tasks:
+    - name: web 그룹 호스트 출력
+      ansible.builtin.debug:
+        msg: "Play 2 → {{ inventory_hostname }} (web 그룹)"
+
+# Play 3: 리스트(OR) 사용 (web OR db)
+- name: 3) web 와 db 그룹 모두 대상으로
+  hosts: web,db      # web OR db
+  gather_facts: false
+  become: false
+
+  tasks:
+    - name: web 또는 db에 속한 호스트 출력
+      ansible.builtin.debug:
+        msg: "Play 3 → {{ inventory_hostname }} (groups={{ group_names }})"
+
+# Play 4: NOT 패턴 사용 (전체에서 db 그룹 제외)
+- name: 4) db 그룹을 제외한 모든 호스트
+  hosts: "all,!db"   # all - db
+  gather_facts: false
+  become: false
+
+  tasks:
+    - name: db 그룹이 아닌 호스트 출력
+      ansible.builtin.debug:
+        msg: "Play 4 → {{ inventory_hostname }} (groups={{ group_names }})"
+
+# Play 5: 와일드카드 패턴 사용
+- name: 5) server*.lab.example.com 만 선택
+  hosts: "server*.lab.example.com"
+  gather_facts: false
+  become: false
+
+  tasks:
+    - name: 와일드카드로 선택된 호스트 출력
+      ansible.builtin.debug:
+        msg: "Play 5 → {{ inventory_hostname }}"

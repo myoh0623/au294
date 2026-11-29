@@ -1,0 +1,15 @@
+---
+- name: Create devops user and key (plain playbook)
+  hosts: rhel
+  become: true
+
+  tasks:
+    - name: Create devops user
+      ansible.builtin.user:
+        name: devops
+        shell: /bin/bash
+
+    - name: Add authorized key for devops
+      ansible.posix.authorized_key:
+        user: devops
+        key: "{{ lookup('file', 'devops.pub') }}" # “devops.pub 파일을 읽어서 그 파일의 내용(공개키 문자열) 을 key 파라미터에 넣어라”

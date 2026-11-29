@@ -1,0 +1,22 @@
+---
+- name: Gather and store facts
+  hosts: all
+  become: false
+  gather_facts: true
+  vars:
+    facts_dir: "{{ playbook_dir }}/facts"
+
+  tasks:
+    - name: Create a directory for each host
+      ansible.builtin.file:
+        path: "{{ facts_dir }}/{{ inventory_hostname }}"
+        state: directory
+        mode: '0755'
+      delegate_to: localhost
+
+    - name: Store host facts in a file
+      ansible.builtin.copy:
+        content: "{{ ansible_facts | to_nice_json }}"
+        dest: "{{ facts_dir }}/{{ inventory_hostname }}/facts.json"
+        mode: '0644'
+      delegate_to: localhost

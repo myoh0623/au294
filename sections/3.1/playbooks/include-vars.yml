@@ -1,0 +1,11 @@
+- name: "변수 포함 예제"
+  hosts: all
+  tasks:
+    - name: "추가 변수 파일 포함"
+      ansible.builtin.include_vars:
+        file: "my_included_vars.yml"
+
+    - name: "포함된 변수 확인"
+      ansible.builtin.debug:
+        var: my_colour
+

@@ -1,0 +1,60 @@
+---
+- name: File management lab demo
+  hosts: servera.lab.example.com
+  become: true
+
+  vars:
+    demo_dir: /home/student/files-demo
+    demo_user: student
+
+  tasks:
+    - name: 1) 실습 디렉터리 생성 (file)
+      ansible.builtin.file:
+        path: "{{ demo_dir }}"
+        state: directory
+        owner: "{{ demo_user }}"
+        group: "{{ demo_user }}"
+        mode: "0755"
+
+    - name: 2) motd-demo.txt 원격으로 복사 (copy)
+      ansible.builtin.copy:
+        src: motd-demo.txt          # 플레이북과 함께 준비한 소스 파일
+        dest: "{{ demo_dir }}/motd-demo.txt"
+        owner: "{{ demo_user }}"
+        group: "{{ demo_user }}"
+        mode: "0644"
+
+    - name: 3) settings.conf 에 한 줄 추가 (lineinfile)
+      ansible.builtin.lineinfile:
+        path: "{{ demo_dir }}/settings.conf"
+        regexp: '^ENABLE_DEMO='
+        line: "ENABLE_DEMO=true"
+        state: present
+        create: true                 # 파일이 없으면 생성
+        owner: "{{ demo_user }}"
+        group: "{{ demo_user }}"
+        mode: "0644"
+
+    - name: 4) .bashrc 에 여러 줄 block 추가 (blockinfile)
+      ansible.builtin.blockinfile:
+        path: "/home/{{ demo_user }}/.bashrc"
+        block: |
+          # Ansible file demo block
+          export DEMO_DIR="{{ demo_dir }}"
+          alias cddemo="cd {{ demo_dir }}"
+        marker: "# {mark} ANSIBLE FILE DEMO BLOCK"
+
+    - name: 5) motd-demo.txt 상태 확인 (stat)
+      ansible.builtin.stat:
+        path: "{{ demo_dir }}/motd-demo.txt"
+      register: motd_info
+
+    - name: 5-1) checksum 출력 (debug)
+      ansible.builtin.debug:
+        msg: "motd-demo.txt checksum = {{ motd_info.stat.checksum }}"
+
+    - name: 6) motd-demo.txt 를 컨트롤러로 가져오기 (fetch)
+      ansible.builtin.fetch:
+        src: "{{ demo_dir }}/motd-demo.txt"
+        dest: "./fetched/{{ inventory_hostname }}/"
+        flat: true

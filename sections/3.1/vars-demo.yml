@@ -1,0 +1,74 @@
+---
+# Play 1: web 그룹 - group_vars + vars_files + dict 사용
+- name: Web nodes with variables
+  hosts: web
+  become: false
+  gather_facts: false
+  vars_files:
+    - vars/web.yml          # vars/web.yml 로부터 변수 불러오기
+
+  vars:
+    info_dir: /home/student/vars-demo
+
+  tasks:
+    - name: Ensure info dir exists
+      ansible.builtin.file:
+        path: "{{ info_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Write web info file (uses group_vars + vars_files)
+      ansible.builtin.copy:
+        dest: "{{ info_dir }}/web-{{ inventory_hostname }}.txt"
+        content: |
+          Host: {{ inventory_hostname }}
+          Package: {{ web_package }}
+          Service: {{ web_service }}
+          Admin: {{ web_admin }}
+          Message: {{ welcome_message }}
+
+    - name: Show first web user (dict access)
+      ansible.builtin.debug:
+        msg: >-
+          First web user: {{ web_users['bjones']['first_name'] }}
+          {{ web_users['bjones']['last_name'] }}
+
+# Play 2: db 그룹 - host_vars + register + set_fact 사용
+- name: DB node with register and set_fact
+  hosts: db
+  become: false
+  gather_facts: false
+  vars:
+    info_dir: /home/student/vars-demo   # DB 노드가 사용할 info 디렉터리
+
+  tasks:
+    # 1) DB 노드에서 info 디렉터리가 존재하도록 보장
+    - name: Ensure info dir exists on db
+      ansible.builtin.file:
+        path: "{{ info_dir }}"
+        state: directory
+        mode: "0755"
+
+    # 2) db-init.done 파일의 존재 여부를 stat 모듈로 확인
+    #    결과를 db_init 변수(register)로 저장
+    - name: Check db-init marker file
+      ansible.builtin.stat:
+        path: "{{ info_dir }}/db-init.done" # 파일의 실제 존재 여부에 따라 exists 값이 결정됨
+      register: db_init   # ← stat 결과가 db_init 에 저장됨
+
+    # 3) db_init.stat.exists 값을 이용해 조건 분기
+    #    파일이 있으면 'already initialized'
+    #    없으면 'NOT initialized yet'
+    #    set_fact 로 새로운 변수 db_message 생성
+    - name: Decide message using set_fact
+      ansible.builtin.set_fact:
+        db_message: >-
+          {{ 'DB already initialized' if db_init.stat.exists
+             else 'DB NOT initialized yet' }}
+
+    # 4) 최종 메시지를 출력
+    #    db_backup_dir 은 host_vars/serverd.lab.example.com.yml 에서 로드됨
+    - name: Show db_message and backup dir (host_vars)
+      ansible.builtin.debug:
+        msg: >-
+          {{ db_message }}. Backup dir: {{ db_backup_dir }}

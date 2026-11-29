@@ -1,0 +1,16 @@
+---
+- name: Deploy Apache using external role
+  hosts: webservers
+  become: true
+
+  vars_files:
+    - vars/main.yml
+
+  pre_tasks:
+    - name: Remove the earlier template demo configuration
+      ansible.builtin.file:
+        path: /etc/httpd/conf.d/ansible-demo.conf
+        state: absent
+
+  roles:
+    - role: apache

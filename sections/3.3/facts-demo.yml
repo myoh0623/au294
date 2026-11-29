@@ -1,0 +1,56 @@
+---
+# Play 1: 기본 facts 사용 예제
+- name: Show basic system facts for web+db
+  hosts: web,db
+  gather_facts: true
+
+  tasks:
+    - name: Show FQDN, default IP, groups
+      ansible.builtin.debug:
+        msg: >
+          Host {{ inventory_hostname }} (FQDN={{ ansible_facts.fqdn }})
+          has default IPv4 {{ ansible_facts.default_ipv4.address }}
+          and belongs to groups: {{ group_names | join(', ') }}
+
+# Play 2: package_facts 사용 예제 (httpd 설치 여부)
+- name: Check httpd package with package_facts
+  hosts: servera.lab.example.com
+  gather_facts: false
+
+  tasks:
+    - name: Collect package facts
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Is httpd installed?
+      ansible.builtin.debug:
+        msg: >-
+          httpd is {{
+            'installed' if 'httpd' in ansible_facts.packages
+            else 'NOT installed'
+          }} on {{ inventory_hostname }}
+
+# Play 3: gather_facts 끄고 setup + subset 사용 예제
+- name: Gather hardware and network subsets on web
+  hosts: web
+  gather_facts: false
+
+  tasks:
+    - name: Gather hardware and network subset facts
+      ansible.builtin.setup:
+        gather_subset:
+          - "!all"
+          - hardware
+          - network
+
+    - name: Show which fact subsets were collected
+      ansible.builtin.debug:
+        var: ansible_facts.gather_subset
+
+    - name: Create short alias with set_fact
+      ansible.builtin.set_fact:
+        default_ip: "{{ ansible_facts.default_ipv4.address }}"
+
+    - name: Show alias default_ip
+      ansible.builtin.debug:
+        msg: "Host {{ inventory_hostname }} default IP (from subset) is {{ default_ip }}"

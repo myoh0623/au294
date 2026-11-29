@@ -1,0 +1,4 @@
+# web 그룹 공통 변수
+web_package: httpd
+web_service: httpd
+web_admin: webadmin@example.com

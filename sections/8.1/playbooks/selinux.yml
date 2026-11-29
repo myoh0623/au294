@@ -1,0 +1,29 @@
+- name: Apply SELinux role
+  hosts: all
+  become: true
+
+  pre_tasks:
+    - name: Prepare directories before restoring SELinux labels
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop: "{{ selinux_restore_dirs | default([]) }}"
+
+  tasks:
+    - name: Apply SELinux role
+      block:
+        - ansible.builtin.include_role:
+            name: redhat.rhel_system_roles.selinux
+      rescue:
+        - name: Check for failure for other reasons
+          ansible.builtin.fail:
+          when: not (selinux_reboot_required | default(false) | bool)
+
+        - name: Restart managed host
+          ansible.builtin.reboot:
+
+        - name: Apply SELinux role again
+          ansible.builtin.include_role:
+            name: redhat.rhel_system_roles.selinux
+

@@ -1,0 +1,24 @@
+---
+- name: 그룹과 사용자 관리
+  hosts: servera.lab.example.com
+  gather_facts: true
+  become: true
+  tasks:
+  - name: Prepare supplementary groups
+    ansible.builtin.group:
+      name: '{{ item }}'
+      state: present
+    loop:
+    - sys_admins
+    - developers
+  - name: Create devops_user if missing
+    ansible.builtin.user:
+      name: devops_user
+      shell: /bin/bash
+      groups:
+      - sys_admins
+      - developers
+      append: true
+  - ansible.builtin.group:
+      name: auditors
+      state: present

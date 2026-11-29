@@ -1,0 +1,16 @@
+---
+- name: 반복 실행 결과와 results 목록
+  hosts: servera.lab.example.com
+  gather_facts: true
+  become: false
+  tasks:
+  - name: Looping echo
+    ansible.builtin.shell: 'echo Item: {{ item }}'
+    loop:
+    - one
+    - two
+    register: echo_results
+  - name: Print stdout
+    ansible.builtin.debug:
+      msg: '{{ item.stdout }}'
+    loop: '{{ echo_results.results }}'

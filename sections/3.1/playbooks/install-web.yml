@@ -1,0 +1,12 @@
+- name: "웹 서버 설치 (외부 변수 사용)"
+  hosts: webservers
+  become: true
+  vars_files:
+    - vars/web.yml   # 플레이북과 같은 디렉터리 기준
+
+  tasks:
+    - name: "{{ web_package }} 패키지 설치"
+      ansible.builtin.dnf:
+        name: "{{ web_package }}"
+        state: present
+

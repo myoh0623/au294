@@ -1,0 +1,20 @@
+---
+- name: Simple loop + when demo
+  hosts: rhel
+  gather_facts: true
+  become: true          # ← 여기 추가
+  become_user: root     # ← 명시적으로 root 사용
+
+  vars:
+    demo_users:
+      - alice
+      - bob
+      - carol
+
+  tasks:
+    - name: Create demo users only on RedHat
+      ansible.builtin.user:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ demo_users }}"
+      when: ansible_facts.distribution == "RedHat"

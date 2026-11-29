@@ -1,0 +1,7 @@
+---
+- name: Ping prod web servers
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Ping prod web hosts
+      ansible.builtin.ping:

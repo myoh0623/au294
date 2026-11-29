@@ -1,0 +1,10 @@
+---
+- name: Create user account
+  ansible.builtin.user:
+    name: "{{ user_name }}"
+    shell: "{{ user_shell }}"
+
+- name: Add authorized key
+  ansible.posix.authorized_key:
+    user: "{{ user_name }}"
+    key: "{{ lookup('file', role_path + '/files/devops.pub') }}"

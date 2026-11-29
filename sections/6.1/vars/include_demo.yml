@@ -1,0 +1,6 @@
+app_dir: /home/student/include-demo
+app_main_file: "{{ app_dir }}/app-main.txt"
+app_extra_file: "{{ app_dir }}/app-extra.txt"
+
+app_message: "Hello from import_tasks (static)"
+extra_enabled: true

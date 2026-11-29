@@ -1,0 +1,38 @@
+---
+- name: Create a self-signed certificate
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    cert_dir: "{{ playbook_dir }}/certs"
+
+  tasks:
+    - name: Prepare the certificate directory
+      ansible.builtin.file:
+        path: "{{ cert_dir }}"
+        state: directory
+        mode: '0700'
+
+    - name: Generate a private key
+      community.crypto.openssl_privatekey:
+        path: "{{ cert_dir }}/test.key"
+        mode: '0600'
+        size: 2048
+        type: RSA
+
+    - name: Create CSR (with subject and SAN)
+      community.crypto.openssl_csr_pipe:
+        privatekey_path: "{{ cert_dir }}/test.key"
+        common_name: "localhost"
+        subject_alt_name:
+          - "DNS:localhost"
+      register: csr
+
+    - name: Create self-signed certificate from CSR
+      community.crypto.x509_certificate:
+        path: "{{ cert_dir }}/test.crt"
+        mode: '0644'
+        csr_content: "{{ csr.csr }}"
+        privatekey_path: "{{ cert_dir }}/test.key"
+        provider: selfsigned

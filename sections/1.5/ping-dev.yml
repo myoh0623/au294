@@ -1,0 +1,7 @@
+---
+- name: Ping dev RHEL hosts
+  hosts: rhel
+  gather_facts: false
+  tasks:
+    - name: Ping RHEL10 hosts
+      ansible.builtin.ping:

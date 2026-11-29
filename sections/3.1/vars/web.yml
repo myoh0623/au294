@@ -1,0 +1,12 @@
+# Play에서 vars_files 로 불러올 변수들
+welcome_message: "Welcome from vars/web.yml"
+
+web_users:
+  bjones:
+    first_name: Bob
+    last_name: Jones
+    home_dir: /home/bjones
+  acook:
+    first_name: Anne
+    last_name: Cook
+    home_dir: /home/acook

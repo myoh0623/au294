@@ -1,0 +1,24 @@
+---
+- name: Include / import demo on rhel group
+  hosts: rhel
+  gather_facts: false
+  become: false
+
+  vars_files:
+    - vars/include_demo.yml
+
+  tasks:
+    - name: Show app variables from vars_files
+      ansible.builtin.debug:
+        msg: >
+          app_dir={{ app_dir }},
+          main={{ app_main_file }},
+          extra={{ app_extra_file }},
+          extra_enabled={{ extra_enabled }}
+
+    - name: Run common app setup via import_tasks (static)
+      ansible.builtin.import_tasks: tasks/app-main.yml
+
+    - name: Optionally include extra tasks (dynamic)
+      ansible.builtin.include_tasks: tasks/app-extra.yml
+      when: extra_enabled | bool

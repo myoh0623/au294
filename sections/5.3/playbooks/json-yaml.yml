@@ -1,0 +1,24 @@
+---
+- name: Convert JSON rules to a YAML file
+  hosts: web
+  become: false
+  gather_facts: false
+  vars:
+    firewall_rules_json: |
+      {
+        "allow_http": {"state": "enabled", "protocol": "tcp", "ports": [80, 443]},
+        "block_ssh": {"state": "disabled", "protocol": "tcp", "ports": [22]}
+      }
+
+  tasks:
+    - name: Prepare the output directory
+      ansible.builtin.file:
+        path: /home/student/jinja-demo
+        state: directory
+        mode: '0755'
+
+    - name: Write formatted YAML rules
+      ansible.builtin.copy:
+        content: "{{ {'rules': (firewall_rules_json | from_json)} | to_nice_yaml(indent=2) }}"
+        dest: /home/student/jinja-demo/firewall.yml
+        mode: '0644'

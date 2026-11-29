@@ -1,0 +1,11 @@
+---
+- name: Read an optional environment variable
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    db_password: "{{ lookup('ansible.builtin.env', 'DB_PASSWORD') | default('changeme', true) }}"
+  tasks:
+    - name: Report whether the demonstration default was used
+      ansible.builtin.debug:
+        msg: "기본값 changeme 적용 여부: {{ db_password == 'changeme' }}"

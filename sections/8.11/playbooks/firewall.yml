@@ -1,0 +1,12 @@
+- name: Configure firewall using system role
+  hosts: web
+  become: true
+  vars:
+    firewall:
+      - service: http
+        state: enabled
+      - service: https
+        state: enabled
+  roles:
+    - redhat.rhel_system_roles.firewall
+

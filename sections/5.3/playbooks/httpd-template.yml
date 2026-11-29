@@ -1,0 +1,41 @@
+---
+- name: Deploy httpd config from template
+  hosts: web
+  become: true
+  gather_facts: true
+
+  vars:
+    listen_ports:
+      - 8080
+    env: dev
+
+  tasks:
+    - name: Install httpd
+      ansible.builtin.dnf:
+        name: httpd
+        state: present
+
+    - name: Deploy additional httpd configuration
+      ansible.builtin.template:
+        src: httpd.conf.j2
+        dest: /etc/httpd/conf.d/ansible-demo.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: reload httpd
+
+    - name: Validate the complete httpd configuration
+      ansible.builtin.command: /usr/sbin/httpd -t
+      changed_when: false
+
+    - name: Ensure httpd started
+      ansible.builtin.systemd_service:
+        name: httpd
+        state: started
+        enabled: true
+
+  handlers:
+    - name: reload httpd
+      ansible.builtin.systemd_service:
+        name: httpd
+        state: reloaded

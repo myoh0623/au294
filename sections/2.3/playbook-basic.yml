@@ -1,0 +1,29 @@
+---
+- name: Basic playbook example - manage a file in student's home
+  hosts: rhel           # dev 인벤토리의 rhel10_a + rhel10_b (servera~d)
+  gather_facts: false   # 지금은 팩트가 필요 없으므로 끈다
+
+  # 이 Play는 여러 Task를 rhel 그룹에 속한 호스트들에 순서대로 적용한다.
+  # Task = "모듈 + 옵션" 조합으로, 한 가지 일만 하도록 설계한다.
+  # 대부분의 모듈은 idempotent 하므로 여러 번 실행해도 같은 상태를 유지한다.
+
+  tasks:
+    - name: Ensure demo directory exists
+      ansible.builtin.file:      # 디렉터리/파일/링크 상태 관리 모듈
+        path: "/home/student/ansible-demo-files"
+        state: directory
+        mode: "0755"
+
+    - name: Ensure hello file exists with a single line (idempotent)
+      ansible.builtin.copy:      # 파일 내용을 선언적으로 관리하는 모듈
+        dest: "/home/student/ansible-demo-files/hello.txt"
+        content: >
+          Hello from Ansible Playbook. This line stays single even if you run this playbook many times.
+        mode: "0644"
+
+    # 위 Task는 shell 스크립트의 아래 예와 비교할 수 있다:
+    #   echo "Hello..." >> hello.txt    # 비 idempotent
+    #   echo "Hello..." >  hello.txt    # idempotent
+    #
+    # ansible.builtin.copy 모듈은 "파일 내용이 이 문자열과 같게 유지된다"는
+    # '원하는 상태'를 선언하는 것이기 때문에 여러 번 실행해도 한 줄만 유지된다.

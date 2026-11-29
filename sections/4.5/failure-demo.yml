@@ -1,0 +1,49 @@
+---
+# Play 1: ignore_errors / failed_when / changed_when 데모
+- name: Failure handling basics
+  hosts: servera.lab.example.com
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: 1) 실패하는 명령이지만 에러를 무시한다 (ignore_errors)
+      ansible.builtin.command:
+        cmd: /bin/false
+      ignore_errors: true
+
+    - name: 2) stdout 내용으로 실패 여부를 결정한다 (failed_when)
+      ansible.builtin.shell: 'echo "Password missing"'
+      register: cmd_out
+      failed_when: "'Password missing' in cmd_out.stdout"
+      ignore_errors: true     # ← 이 줄 추가
+
+    - name: 3) 출력은 하지만 changed 로 표시하지 않는다 (changed_when)
+      ansible.builtin.shell: 'echo "Just checking"'
+      register: echo_out
+      changed_when: false
+
+# Play 2: block / rescue / always 구조 데모
+- name: Block / rescue / always demo
+  hosts: servera.lab.example.com
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: 4) 메인 작업 / 실패 → rescue, always 동작
+      block:
+        - name: Block 안에서 실패하는 task
+          ansible.builtin.command:
+            cmd: /bin/false
+
+        - name: 이 task 는 앞에서 실패해서 실행되지 않는다
+          ansible.builtin.debug:
+            msg: "This will NOT run"
+      rescue:
+        - name: rescue 블록 - 실패 후 복구/로그용
+          ansible.builtin.debug:
+            msg: "Main task failed, running rescue steps"
+
+      always:
+        - name: always 블록 - 성공/실패 상관없이 항상 실행
+          ansible.builtin.debug:
+            msg: "This always runs, success or failure"

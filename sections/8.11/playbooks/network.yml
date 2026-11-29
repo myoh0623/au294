@@ -1,0 +1,18 @@
+- name: NIC Configuration
+  hosts: webservers
+  become: true
+  vars:
+    network_connections:
+      - name: lab-secondary
+        type: ethernet
+        interface_name: "{{ lab_interface }}"
+        persistent_state: present
+        state: up
+        ip:
+          dhcp4: false
+          auto6: false
+          address:
+            - "{{ lab_address }}"
+  roles:
+    - redhat.rhel_system_roles.network
+

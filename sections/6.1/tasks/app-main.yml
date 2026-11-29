@@ -1,0 +1,14 @@
+---
+- name: Ensure app dir exists (import_tasks)
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Create main app file (import_tasks)
+  ansible.builtin.copy:
+    dest: "{{ app_main_file }}"
+    mode: "0644"
+    content: |
+      This file was created by import_tasks.
+      Message: {{ app_message }}

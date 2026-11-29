@@ -1,0 +1,11 @@
+[rhel10_a]
+servera.lab.example.com
+serverb.lab.example.com
+
+[rhel10_b]
+serverc.lab.example.com
+serverd.lab.example.com
+
+[rhel:children]
+rhel10_a
+rhel10_b

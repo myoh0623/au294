@@ -1,0 +1,24 @@
+---
+- name: Flush handler demo
+  hosts: servera.lab.example.com
+  become: true
+
+  tasks:
+    - name: Change config
+      ansible.builtin.copy:
+        src: web.conf
+        dest: /etc/web.conf
+      notify: restart service   # ← 여기 이름과
+
+    - name: Run handlers now
+      ansible.builtin.meta: flush_handlers
+
+    - name: Next task
+      ansible.builtin.debug:
+        msg: "Continuing play..."
+
+  handlers:
+    - name: restart service     # ← 여기 name 이 100% 같아야 함
+      ansible.builtin.service:
+        name: httpd
+        state: restarted

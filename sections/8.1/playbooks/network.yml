@@ -1,0 +1,20 @@
+---
+- name: Configure network
+  hosts: servera.lab.example.com,serverb.lab.example.com
+  become: true
+
+  vars:
+    network_connections:
+      - name: datacenter
+        type: ethernet
+        interface_name: ens4
+        ip:
+          dhcp4: false
+          auto6: false
+          address:
+            - "{{ datacenter_ip }}/24"
+        state: up
+
+  roles:
+    - redhat.rhel_system_roles.network
+

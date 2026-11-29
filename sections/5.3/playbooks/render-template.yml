@@ -1,0 +1,14 @@
+---
+- name: Render foo template
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Deploy foo
+      ansible.builtin.template:
+        src: foo.j2
+        dest: /var/tmp/foo
+        owner: root
+        group: root
+        mode: "0644"

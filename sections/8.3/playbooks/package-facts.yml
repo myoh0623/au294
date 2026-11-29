@@ -1,0 +1,17 @@
+- name: Display installed packages
+  hosts: servera.lab.example.com
+  gather_facts: false
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Print package list
+      ansible.builtin.debug:
+        var: ansible_facts['packages']
+
+    - name: Print NetworkManager version
+      ansible.builtin.debug:
+        var: ansible_facts['packages']['NetworkManager'][0]['version']
+      when: ansible_facts['packages']['NetworkManager'] is defined
+

@@ -1,0 +1,9 @@
+*.log
+**/certs/
+**/facts/
+**/fetched/
+**/vault-pass
+**/devops.pub
+sections/3.5/vars/secret.yml
+collections/ansible_collections/
+sections/7.5/roles/apache/

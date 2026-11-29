@@ -1,0 +1,9 @@
+---
+- name: Create dbadmin via role (override example)
+  hosts: db
+  become: true
+
+  roles:
+    - role: user_setup
+      vars:
+        user_name: dbadmin

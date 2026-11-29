@@ -1,0 +1,17 @@
+---
+- name: Require an environment variable
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    db_password: "{{ lookup('ansible.builtin.env', 'DB_PASSWORD', default=undef()) }}"
+  tasks:
+    - name: Require a non-empty password
+      ansible.builtin.assert:
+        that:
+          - db_password | length > 0
+        fail_msg: DB_PASSWORD must be set and non-empty
+      no_log: true
+    - name: Report successful input validation
+      ansible.builtin.debug:
+        msg: 필수 환경변수 검사를 통과했습니다.
