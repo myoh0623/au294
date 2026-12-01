@@ -1,5 +1,6 @@
 - name: "변수 포함 예제"
   hosts: all
+  become: false
   tasks:
     - name: "추가 변수 파일 포함"
       ansible.builtin.include_vars:

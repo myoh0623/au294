@@ -1,5 +1,6 @@
 - name: Change default systemd target
   hosts: all
+  become: false
   gather_facts: false
 
   vars:

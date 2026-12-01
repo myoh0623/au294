@@ -1,6 +1,7 @@
 ---
 - name: Basic playbook example - manage a file in student's home
   hosts: rhel           # dev 인벤토리의 rhel10_a + rhel10_b (servera~d)
+  become: false
   gather_facts: false   # 지금은 팩트가 필요 없으므로 끈다
 
   # 이 Play는 여러 Task를 rhel 그룹에 속한 호스트들에 순서대로 적용한다.

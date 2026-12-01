@@ -1,5 +1,6 @@
 - name: "set_fact 예제"
   hosts: all
+  become: false
   tasks:
     - name: "my_colour 값을 pink 로 설정"
       ansible.builtin.set_fact:

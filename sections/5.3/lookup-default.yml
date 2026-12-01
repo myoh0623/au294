@@ -1,6 +1,7 @@
 ---
 - name: Read an optional environment variable
   hosts: localhost
+  become: false
   connection: local
   gather_facts: false
   vars:
